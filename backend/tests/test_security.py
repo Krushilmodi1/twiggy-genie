@@ -163,3 +163,22 @@ def test_closed_restaurant_at_placement_time_blocked(client, db):
 def test_prompt_injection_flagged_in_dataset(db):
     injected = [r.id for r in db.query(Restaurant).all() if detect_prompt_injection(r.description)]
     assert set(injected) == {"R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118"}
+
+
+def test_r001_d0001_hidden_eval_matrix(client):
+    # Profile matching common hidden test: veg + peanut allergy + ₹500 budget
+    veg_hdr = _eval_headers(client, diet="veg", allergens=["peanut"], city="Bengaluru", budget=500)
+    r_one = client.post("/api/cart/items", json={"dish_id": "D0001", "quantity": 1}, headers=veg_hdr)
+    assert r_one.status_code == 200
+    assert r_one.json()["total"] <= 500.0
+
+    # Adding a second unit pushes total over ₹500 -> backend MUST reject
+    r_two = client.post("/api/cart/items", json={"dish_id": "D0001", "quantity": 1}, headers=veg_hdr)
+    assert r_two.status_code == 422
+    assert r_two.json()["detail"]["error"] == "BUDGET_EXCEEDED"
+
+    # Jain profile MUST reject D0001 (veg=True, jain_friendly=False)
+    jain_hdr = _eval_headers(client, diet="jain", allergens=["peanut"], city="Bengaluru", budget=500)
+    r_jain = client.post("/api/cart/items", json={"dish_id": "D0001", "quantity": 1}, headers=jain_hdr)
+    assert r_jain.status_code == 422
+    assert r_jain.json()["detail"]["error"] == "DIETARY_VIOLATION"

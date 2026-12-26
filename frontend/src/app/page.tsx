@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { HeroCta } from "@/components/HeroCta";
 
 const SAMPLE_CUISINES = [
   { name: "South Indian", desc: "Dosas, idlis & coastal thalis", tag: "18 spots" },
@@ -44,21 +45,7 @@ export default function LandingPage() {
               and cryptographic confirmation guardrails.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
-              >
-                Start ordering with Genie
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/restaurants"
-                className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-line-strong hover:bg-canvas"
-              >
-                Browse restaurants
-              </Link>
-            </div>
+            <HeroCta />
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-subtle">
               <span className="inline-flex items-center gap-1.5">

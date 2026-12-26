@@ -133,15 +133,19 @@ async def run_gemini_agent(
                 )
                 break
             except Exception as exc:
+                import asyncio as _asyncio, re as _re
                 msg = str(exc)
                 if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
-                    import asyncio as _asyncio, re as _re
                     if "PerDay" in msg or "per_day" in msg.lower():
                         raise
                     m = _re.search(r"retry in (\d+(?:\.\d+)?)s", msg, _re.I)
                     wait_s = min(65.0, float(m.group(1)) + 2.0) if m else (15.0 * (attempt + 1))
                     if attempt < 3:
                         await _asyncio.sleep(wait_s)
+                        continue
+                if any(tok in msg for tok in ("503", "UNAVAILABLE", "overloaded", "500 INTERNAL")):
+                    if attempt < 2:
+                        await _asyncio.sleep(2.0 * (attempt + 1))
                         continue
                 raise
         if response is None:

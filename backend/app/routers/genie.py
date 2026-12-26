@@ -126,6 +126,14 @@ async def genie_chat(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={"error": "LLM_NOT_CONFIGURED", "message": str(exc)},
         )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "error": "UPSTREAM_LLM_UNAVAILABLE",
+                "message": f"Genie AI provider is temporarily unavailable. Please retry in a moment. ({type(exc).__name__})",
+            },
+        )
     return ChatResponse(
         conversation_id=conv.id,
         message_id=msg.id,
@@ -173,6 +181,17 @@ async def genie_chat_stream(
                 )
             except LLMConfigurationError as exc:
                 await event_queue.put(("error", {"code": "LLM_NOT_CONFIGURED", "message": str(exc)}))
+                return
+            except Exception as exc:
+                await event_queue.put(
+                    (
+                        "error",
+                        {
+                            "code": "UPSTREAM_LLM_UNAVAILABLE",
+                            "message": f"Genie AI provider is temporarily unavailable. Please retry in a moment. ({type(exc).__name__})",
+                        },
+                    )
+                )
                 return
             await event_queue.put(("conversation", {"conversation_id": conv.id}))
             # Stream reply progressively in readable word chunks

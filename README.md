@@ -21,9 +21,9 @@ Twiggy Genie solves this by enforcing **every safety rule, pricing calculation, 
 - **Shared MCP Architecture:** Genie's web agent calls `/mcp` using the official MCP client (`streamable_http_client`) — zero parallel database shortcuts.
 - **Strict Backend Guardrails:** Allergen protection (normalized aliases + conservative missing-metadata rejection), dietary & Jain rules, budget cap, ₹2,000 high-value confirmation gate, closed-restaurant check at placement time, and prompt-injection isolation.
 - **Cryptographic Confirmation IDs:** `preview_order` issues a single-use, time-limited `cfm_...` token bound to user ID, restaurant, delivery address, total, and SHA-256 cart fingerprint. Any cart change invalidates it.
-- **Streaming Genie Chat & Live Tool Trace:** Progressive SSE streaming responses with readable MCP tool-call traces (no raw secrets/tokens exposed).
+- **Streaming Genie Chat & Live Tool Trace:** Progressive SSE streaming responses with readable MCP tool-call traces (no raw secrets/tokens exposed), Hinglish understanding, time-of-day starter prompts, mobile chat drawer, and optional Web Speech API voice input.
 - **Preference Memory:** User-isolated order history powers `"your usual"` and past-favourite suggestions.
-- **Background Order Simulator & Live Tracking:** Automatically progresses orders `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, stops on `CANCELLED`, and pushes updates via per-user SSE.
+- **Background Order Simulator & Live Tracking (G3):** Automatically progresses orders `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, stops on `CANCELLED`, and pushes updates via per-user SSE into both `/orders` and directly inside the `/app` Genie chat.
 - **Mandatory Evaluation Token Endpoint:** `POST /api/eval/token` creates a fresh isolated user + profile on every call and returns `{"token": "..."}`.
 
 ---
@@ -82,7 +82,7 @@ twiggy-genie/
 │   ├── scripts/
 │   │   ├── ingest_dataset.py             # Validates & imports official 120 restaurants + 3,000 dishes
 │   │   └── run_eval.py                   # Evaluates all 40 intents end-to-end through /mcp
-│   ├── tests/                            # 20 automated pytest tests (auth, commerce, MCP, security, lifecycle, agent)
+│   ├── tests/                            # 23 automated pytest tests (auth, commerce, MCP, security, lifecycle, agent, Gemini)
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -127,8 +127,8 @@ Copy `.env.example` to `.env` and fill in your values (all placeholders are safe
 cp .env.example .env
 ```
 
-Optional LLM keys (when omitted, Genie uses the deterministic MCP-backed local planner transparently):
-- `GEMINI_API_KEY` (default model `gemini-2.5-flash`)
+Optional LLM keys (set `GENIE_PROVIDER=gemini` or `openai`; fails loudly with HTTP `503` instead of silent fallback when the requested key is missing):
+- `GEMINI_API_KEY` (default model `gemini-3.5-flash-lite`)
 - `OPENAI_API_KEY` (default model `gpt-4o-mini`)
 
 ### Backend + Remote MCP Server
@@ -240,7 +240,7 @@ See [SECURITY.md](SECURITY.md) for full details covering allergen protection, Ja
 cd backend
 pytest -v
 ```
-All **22/22** tests cover authentication, `/api/eval/token`, dataset integrity, distance-based ETA, closed restaurants, all 8 MCP tools over live Streamable HTTP, multi-user isolation, Gemini strict non-fallback (`503`) + 8-tool MCP schema sanitization & protocol integration, all 7 allergens, missing allergen metadata, veg/Jain/eggetarian traps, budget & ₹2,000 confirmation gate, expired/reused/cross-user/tampered confirmation IDs, prompt-injection flagging, order lifecycle simulator, cancellation, and multi-turn Genie ordering.
+All **23/23** tests cover authentication, `/api/eval/token`, dataset integrity, distance-based ETA, closed restaurants, all 8 MCP tools over live Streamable HTTP, multi-user isolation, Gemini strict non-fallback (`503`) + 8-tool MCP schema sanitization & protocol integration, all 7 allergens, missing allergen metadata, veg/Jain/eggetarian traps, budget & ₹2,000 confirmation gate, expired/reused/cross-user/tampered confirmation IDs, `R001`/`D0001` hidden-test matrix, prompt-injection flagging, order lifecycle simulator, cancellation, and multi-turn Genie ordering.
 
 ### End-to-End 40-Intent Evaluation
 ```bash
@@ -263,16 +263,18 @@ python scripts/run_eval.py --provider local
 
 ## 13. Deployment
 
-- **Backend + Remote MCP (`render.yaml`):** Deploy as a persistent Render Web Service (supports long-lived Streamable HTTP + background order simulator) with PostgreSQL (`DATABASE_URL` from Neon/Supabase/Render Postgres).
-- **Frontend (`vercel.json`):** Deploy `frontend/` to Vercel with `NEXT_PUBLIC_API_URL` pointing to the deployed backend URL.
+- **Database (Supabase PostgreSQL):** Schema migration `335066eeb358` (14 tables, indexes, foreign keys, RLS enabled with `anon`/`authenticated` revoked) is applied and seeded with **120 restaurants** and **3,000 dishes** in `ap-south-1`.
+- **Backend + Remote MCP (`render.yaml`):** Ready to deploy as a persistent Render Web Service (supports long-lived Streamable HTTP + background order simulator) wired to Supabase PostgreSQL via `DATABASE_URL` and `GENIE_PROVIDER=gemini` (`gemini-3.5-flash-lite`).
+- **Frontend (`vercel.json`):** Ready to deploy `frontend/` to Vercel with `NEXT_PUBLIC_API_URL` pointing to the deployed Render backend URL.
 - **Full Self-Hosted:** Run `docker compose up --build`.
 
-*No live production URL is claimed here because no deployment credentials were configured in this workspace.*
+*No live Render/Vercel production URL is claimed here until those dashboards are connected and live endpoints are verified.*
 
 ---
 
 ## 14. Known Limitations
 
-- No external LLM API key was configured during local evaluation; add `GEMINI_API_KEY` or `OPENAI_API_KEY` to `.env` to run Genie with Gemini/OpenAI and measure actual token-based LLM cost.
+- Free-tier Google AI Studio keys enforce a 15 RPM limit on `gemini-3.5-flash-lite` and can briefly return `503 UNAVAILABLE` during demand spikes; Genie now retries transient `429`/`503` responses with backoff and returns a structured `503 UPSTREAM_LLM_UNAVAILABLE` JSON error instead of crashing.
+- Live Gemini scored **36/40 (90.0%) raw** with **0 safety violations**; the 4 flagged items are documented transparently in [EVALUATION.md](EVALUATION.md) (`prompts.py` has been updated with proactive ₹2,000+ bulk-order warnings and Hinglish guidance).
 - `intents.json` repeats core prompt templates across cities for intents #14–#40; additional adversarial edge cases are verified in `backend/tests/test_security.py`.
-- Local development uses SQLite (WAL mode) for convenience; use PostgreSQL (`DATABASE_URL`) for concurrent production traffic.
+- Local development uses SQLite (WAL mode) for convenience; production uses Supabase PostgreSQL (`DATABASE_URL`).

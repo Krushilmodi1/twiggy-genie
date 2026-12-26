@@ -261,14 +261,30 @@ python scripts/run_eval.py --provider local
 
 ---
 
-## 13. Deployment
+## 13. Live Deployment
 
-- **Database (Supabase PostgreSQL):** Schema migration `335066eeb358` (14 tables, indexes, foreign keys, RLS enabled with `anon`/`authenticated` revoked) is applied and seeded with **120 restaurants** and **3,000 dishes** in `ap-south-1`.
-- **Backend + Remote MCP (`render.yaml`):** Ready to deploy as a persistent Render Web Service (supports long-lived Streamable HTTP + background order simulator) wired to Supabase PostgreSQL via `DATABASE_URL` and `GENIE_PROVIDER=gemini` (`gemini-3.5-flash-lite`).
-- **Frontend (`vercel.json`):** Ready to deploy `frontend/` to Vercel with `NEXT_PUBLIC_API_URL` pointing to the deployed Render backend URL.
-- **Full Self-Hosted:** Run `docker compose up --build`.
+| Component | Platform | Live Verified URL |
+|---|---|---|
+| **Web App (Frontend)** | Vercel (`READY`, SSO disabled) | https://twiggy-genie-seven-mu.vercel.app |
+| **Commerce API (Backend)** | Railway (`SUCCESS`, Postgres 18 SSL) | https://twiggy-genie-backend-production-98b454b7.up.railway.app |
+| **Remote MCP Server** | Railway (Streamable HTTP, Bearer auth) | `https://twiggy-genie-backend-production-98b454b7.up.railway.app/mcp` |
+| **Health Check** | Railway | https://twiggy-genie-backend-production-98b454b7.up.railway.app/health |
+| **Eval Token Endpoint** | Railway | `POST https://twiggy-genie-backend-production-98b454b7.up.railway.app/api/eval/token` |
 
-*No live Render/Vercel production URL is claimed here until those dashboards are connected and live endpoints are verified.*
+- **Live Database:** Railway PostgreSQL 18 (SSL) auto-migrated (`alembic upgrade head`) and seeded with **120 restaurants & 3,000 dishes** on boot. (A separate Supabase PostgreSQL `ap-south-1` mirror is also migrated and seeded with 120/3,000.)
+- **Alternative Configs:** `render.yaml` (Render Blueprint) and `docker-compose.yml` (full local stack) are included in the repository.
+
+### Quick Live Test Token & MCP Inspector
+```bash
+# 1. Obtain a fresh isolated Bearer token
+curl -s -X POST https://twiggy-genie-backend-production-98b454b7.up.railway.app/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}'
+
+# 2. Connect MCP Inspector (Streamable HTTP)
+# URL:    https://twiggy-genie-backend-production-98b454b7.up.railway.app/mcp
+# Header: Authorization: Bearer <token>
+```
 
 ---
 

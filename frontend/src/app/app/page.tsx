@@ -94,33 +94,59 @@ function getTimeOfDayPrompts(): { label: string; prompts: string[] } {
   };
 }
 
+function renderInlineTokens(text: string) {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((tok, j) => {
+    if (tok.startsWith("**") && tok.endsWith("**")) {
+      return (
+        <strong key={j} className="font-semibold text-ink">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (tok.startsWith("`") && tok.endsWith("`")) {
+      return (
+        <code
+          key={j}
+          className="rounded border border-line bg-canvas px-1 py-0.5 font-mono text-[11px] text-ink"
+        >
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={j}>{tok}</React.Fragment>;
+  });
+}
+
 function renderRichText(content: string) {
-  // Minimal safe markdown renderer for bold, inline code, and line breaks (zero dangerouslySetInnerHTML)
+  // Minimal safe markdown renderer for headings, bullets, bold, and inline code (zero dangerouslySetInnerHTML)
   const lines = content.split("\n");
   return lines.map((line, i) => {
-    const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    const trimmed = line.trim();
+    if (!trimmed) return <div key={i} className="h-1.5" />;
+
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+    if (headingMatch) {
+      return (
+        <p key={i} className={`${i > 0 ? "mt-2.5" : ""} text-sm font-semibold text-ink`}>
+          {renderInlineTokens(headingMatch[1])}
+        </p>
+      );
+    }
+
+    const bulletMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+    if (bulletMatch) {
+      return (
+        <div key={i} className="mt-1 flex items-start gap-2 pl-1">
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+          <p className="min-w-0 flex-1">{renderInlineTokens(bulletMatch[1])}</p>
+        </div>
+      );
+    }
+
     return (
       <p key={i} className={i > 0 ? "mt-1" : ""}>
-        {tokens.map((tok, j) => {
-          if (tok.startsWith("**") && tok.endsWith("**")) {
-            return (
-              <strong key={j} className="font-semibold text-ink">
-                {tok.slice(2, -2)}
-              </strong>
-            );
-          }
-          if (tok.startsWith("`") && tok.endsWith("`")) {
-            return (
-              <code
-                key={j}
-                className="rounded border border-line bg-canvas px-1 py-0.5 font-mono text-[11px] text-ink"
-              >
-                {tok.slice(1, -1)}
-              </code>
-            );
-          }
-          return <React.Fragment key={j}>{tok}</React.Fragment>;
-        })}
+        {renderInlineTokens(line)}
       </p>
     );
   });

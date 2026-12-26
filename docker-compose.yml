@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: twiggy_genie
+      POSTGRES_USER: twiggy
+      POSTGRES_PASSWORD: twiggy_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twiggy -d twiggy_genie"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://twiggy:twiggy_dev_password@db:5432/twiggy_genie
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-64-char-random-secret}
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      BACKEND_BASE_URL: http://127.0.0.1:8000
+      ENABLE_ORDER_SIMULATOR: "true"
+      SIMULATOR_INTERVAL_SECONDS: "12"
+      GENIE_PROVIDER: ${GENIE_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

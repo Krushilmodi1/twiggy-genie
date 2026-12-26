@@ -31,7 +31,7 @@ export default function LandingPage() {
           <div className="lg:col-span-7">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-soft px-3.5 py-1 text-xs font-semibold text-brand">
               <Sparkles className="h-3.5 w-3.5" />
-              Powered by Remote MCP · Streamable HTTP
+              Order safely by chat · 6 Indian cities
             </div>
 
             <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl">
@@ -40,9 +40,9 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              Twiggy Genie turns natural requests into verified food orders across 120 restaurants
-              and 3,000 dishes in 6 Indian cities — with backend-enforced dietary, allergen, budget,
-              and cryptographic confirmation guardrails.
+              Twiggy Genie turns natural requests into safe food orders across 120 restaurants
+              and 3,000 dishes in 6 Indian cities — checking your diet, allergies, budget, and
+              asking for your yes before placing anything.
             </p>
 
             <HeroCta />
@@ -72,7 +72,7 @@ export default function LandingPage() {
                   <span className="text-xs font-semibold text-ink">Genie Live Ordering Preview</span>
                 </div>
                 <span className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-subtle">
-                  /mcp verified
+                  Safety checked
                 </span>
               </div>
 
@@ -83,10 +83,10 @@ export default function LandingPage() {
                 </div>
 
                 <div className="rounded-xl border border-line bg-canvas px-3 py-2 text-[11px] text-ink-muted">
-                  <p className="font-semibold text-brand">MCP Tool Trace</p>
-                  <p className="mt-1">• search_restaurants → Bengaluru, veg, peanut-free</p>
-                  <p>• get_menu → verified allergen & spice levels</p>
-                  <p>• preview_order → awaiting explicit confirmation</p>
+                  <p className="font-semibold text-brand">Checked 3 steps</p>
+                  <p className="mt-1">• Found open vegetarian restaurants nearby</p>
+                  <p>• Verified allergens & spice levels</p>
+                  <p>• Prepared order summary — waiting for your yes</p>
                 </div>
 
                 <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-line bg-canvas/60 px-3.5 py-3 text-ink">
@@ -147,34 +147,33 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Architecture & MCP */}
+      {/* Features */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="grid gap-6 md:grid-cols-3">
           <div className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
             <MessageSquare className="mb-4 h-6 w-6 text-brand" />
-            <h3 className="text-base font-semibold text-ink">Natural Multi-Turn Ordering</h3>
+            <h3 className="text-base font-semibold text-ink">Natural Chat Ordering</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Ask in plain English, say “add the second one”, “make it two”, or “order my usual”.
-              Genie streams responses and tracks every MCP tool call transparently.
+              Ask in English or Hinglish, say “add the second one”, “make it two”, or “order my usual”.
+              Follow every step clearly before you confirm.
             </p>
           </div>
 
           <div className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
             <ShieldCheck className="mb-4 h-6 w-6 text-veg" />
-            <h3 className="text-base font-semibold text-ink">Backend Safety Guardrails</h3>
+            <h3 className="text-base font-semibold text-ink">Built-in Safety Checks</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Allergen conflicts, Jain/veg rules, closed kitchens, budget limits, prompt injections,
-              and ₹2,000+ high-value confirmations are strictly enforced in server code.
+              Allergens, Jain and vegetarian rules, closed kitchens, budget limits, and extra
+              confirmation above ₹2,000 are checked automatically on every order.
             </p>
           </div>
 
           <div className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
             <PlugZap className="mb-4 h-6 w-6 text-brand" />
-            <h3 className="text-base font-semibold text-ink">Remote MCP Integration</h3>
+            <h3 className="text-base font-semibold text-ink">Works With Your AI Assistants</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Connect Claude, ChatGPT, Gemini, Cursor, or MCP Inspector directly to{" "}
-              <code className="rounded bg-canvas px-1.5 py-0.5 text-xs border border-line">/mcp</code>{" "}
-              with Bearer auth across all 8 commerce tools.
+              Order right here in Twiggy Genie, or connect Claude, ChatGPT, Gemini, or Cursor
+              with the same account, cart, and safety checks.
             </p>
           </div>
         </div>

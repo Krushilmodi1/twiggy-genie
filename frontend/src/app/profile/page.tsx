@@ -72,7 +72,7 @@ export default function ProfilePage() {
         default_budget: Number(budget) || 500,
       });
       await refreshUser();
-      setSavedMsg("Profile updated. Genie & MCP guardrails now use your new settings.");
+      setSavedMsg("Saved! Genie will use your updated preferences on every order.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not save profile.");
     } finally {
@@ -88,7 +88,7 @@ export default function ProfilePage() {
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold tracking-tight text-ink">Profile & Safety Preferences</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          These preferences are enforced strictly by the backend API and Remote MCP server.
+          We automatically check your diet, allergies, and budget on every order.
         </p>
 
         <form onSubmit={handleSave} className="mt-6 space-y-5 rounded-2xl border border-line bg-surface p-6 shadow-soft">

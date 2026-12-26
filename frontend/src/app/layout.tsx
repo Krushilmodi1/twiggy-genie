@@ -5,7 +5,7 @@ import { AuthProvider } from "@/lib/auth-context";
 export const metadata: Metadata = {
   title: "Twiggy Genie — AI-Powered Food Ordering",
   description:
-    "Order food naturally with Genie or any MCP-compatible AI assistant. Protected by backend dietary, allergen, budget, and cryptographic confirmation guardrails.",
+    "Order food naturally with Genie across 120 restaurants and 3,000 dishes in 6 Indian cities — with built-in dietary, allergen, budget, and confirmation checks.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -80,7 +80,7 @@ export default function OrdersPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-ink">Your Orders</h1>
             <p className="mt-1 text-sm text-ink-muted">
-              Live lifecycle progression powered by background order simulator & SSE.
+              Track your order live from the kitchen to your door.
             </p>
           </div>
           <span
@@ -116,7 +116,7 @@ export default function OrdersPage() {
             <Package className="mx-auto mb-3 h-8 w-8 text-ink-subtle" />
             <p className="text-sm font-semibold text-ink">No orders placed yet</p>
             <p className="mt-1 text-xs text-ink-muted">
-              Start a chat with Genie to place your first verified order.
+              Start a chat with Genie to place your first order.
             </p>
           </div>
         ) : (

@@ -341,7 +341,7 @@ export default function GenieDashboardPage() {
 
     setInput("");
     setSending(true);
-    setStatusText("Connecting to Twiggy MCP...");
+    setStatusText("Finding the best options...");
     setLiveTools([]);
     setLiveReply("");
 
@@ -546,21 +546,14 @@ export default function GenieDashboardPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-sm font-semibold text-ink">Genie Assistant</h1>
                   {llmStatus && (
-                    <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        llmStatus.live_llm_active
-                          ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                          : "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200"
-                      }`}
-                    >
-                      {llmStatus.live_llm_active
-                        ? `Live ${llmStatus.genie_provider.toUpperCase()} (${llmStatus.active_model || ""})`
-                        : "Local MCP Planner (no API key)"}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      {llmStatus.live_llm_active ? "Online" : "Ready"}
                     </span>
                   )}
                 </div>
                 <p className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
-                  <span className="truncate">Connected via Remote MCP · {user.city}</span>
+                  <span className="truncate">Your food assistant · {user.city}</span>
                   {liveOrderConnected && (
                     <span className="inline-flex shrink-0 items-center gap-1 text-emerald-700">
                       <Radio className="h-3 w-3" />

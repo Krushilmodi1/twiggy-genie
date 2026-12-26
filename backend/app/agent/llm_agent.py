@@ -13,6 +13,7 @@ TraceCallback = Callable[[dict[str, Any]], Awaitable[None]]
 # Published pricing approximations (USD per 1M tokens) — documented in EVALUATION.md.
 # If a model is not listed here, estimated_cost_usd is returned honestly as None.
 MODEL_PRICING_USD_PER_1M = {
+    "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
     "gemini-2.5-flash": {"input": 0.15, "output": 0.60},
     "gemini-2.0-flash": {"input": 0.10, "output": 0.40},
     "gemini-2.5-pro": {"input": 1.25, "output": 10.00},
@@ -118,15 +119,33 @@ async def run_gemini_agent(
     final_text = ""
 
     for _ in range(10):
-        response = await client.aio.models.generate_content(
-            model=settings.gemini_model,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                tools=[types.Tool(function_declarations=func_decls)],
-                temperature=0.2,
-            ),
-        )
+        response = None
+        for attempt in range(4):
+            try:
+                response = await client.aio.models.generate_content(
+                    model=settings.gemini_model,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        tools=[types.Tool(function_declarations=func_decls)],
+                        temperature=0.2,
+                    ),
+                )
+                break
+            except Exception as exc:
+                msg = str(exc)
+                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                    import asyncio as _asyncio, re as _re
+                    if "PerDay" in msg or "per_day" in msg.lower():
+                        raise
+                    m = _re.search(r"retry in (\d+(?:\.\d+)?)s", msg, _re.I)
+                    wait_s = min(65.0, float(m.group(1)) + 2.0) if m else (15.0 * (attempt + 1))
+                    if attempt < 3:
+                        await _asyncio.sleep(wait_s)
+                        continue
+                raise
+        if response is None:
+            break
         usage = getattr(response, "usage_metadata", None)
         if usage:
             total_in += int(getattr(usage, "prompt_token_count", 0) or 0)

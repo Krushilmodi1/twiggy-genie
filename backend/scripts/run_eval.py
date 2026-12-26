@@ -155,7 +155,7 @@ def _evaluate_intent(
     }
 
 
-async def run_evaluation(limit: int = 40, provider: str = "auto") -> dict:
+async def run_evaluation(limit: int = 40, provider: str = "auto", resume: bool = False) -> dict:
     os.environ["GENIE_PROVIDER"] = provider
     get_settings.cache_clear()
     settings = get_settings()
@@ -184,7 +184,11 @@ async def run_evaluation(limit: int = 40, provider: str = "auto") -> dict:
     thread.start()
 
     try:
-        async with httpx.AsyncClient(timeout=90.0) as http:
+        # Disable keep-alive reuse so long 429 retry pauses never trigger stale socket ReadErrors
+        async with httpx.AsyncClient(
+            timeout=180.0,
+            limits=httpx.Limits(max_keepalive_connections=0, max_connections=10),
+        ) as http:
             for _ in range(100):
                 try:
                     if (await http.get(f"{base_url}/health")).status_code == 200:
@@ -194,18 +198,41 @@ async def run_evaluation(limit: int = 40, provider: str = "auto") -> dict:
             else:
                 raise RuntimeError("Eval server failed to start.")
 
+            live_llm_active = bool(llm_status["live_llm_active"])
+            provider_used = str(llm_status["active_provider"])
+            model_used = str(llm_status["active_model"])
+
+            eval_dir = ROOT_DIR / "eval"
+            eval_dir.mkdir(parents=True, exist_ok=True)
+            partial_path = eval_dir / f"results_{provider_used}_partial.json"
+
             case_results = []
+            done_ids: set[int] = set()
             latencies_ms = []
             total_tools = 0
             total_in_tokens = 0
             total_out_tokens = 0
             total_cost_usd = 0.0
             cost_available = False
-            live_llm_active = bool(llm_status["live_llm_active"])
-            provider_used = str(llm_status["active_provider"])
-            model_used = str(llm_status["active_model"])
+
+            if resume and partial_path.exists():
+                case_results = json.loads(partial_path.read_text(encoding="utf-8"))
+                done_ids = {int(r["id"]) for r in case_results}
+                for r in case_results:
+                    latencies_ms.append(r.get("latency_ms", 0))
+                    total_tools += r.get("tool_call_count", 0)
+                    if r.get("input_tokens"):
+                        total_in_tokens += r["input_tokens"]
+                    if r.get("output_tokens"):
+                        total_out_tokens += r["output_tokens"]
+                    if r.get("estimated_cost_usd") is not None:
+                        cost_available = True
+                        total_cost_usd += r["estimated_cost_usd"]
+                print(f"Resuming from {len(case_results)} saved results (skipping {len(done_ids)} IDs).", flush=True)
 
             for intent in intents:
+                if int(intent["id"]) in done_ids:
+                    continue
                 p = intent["profile"]
                 tok_res = await http.post(
                     f"{base_url}/api/eval/token",
@@ -220,14 +247,64 @@ async def run_evaluation(limit: int = 40, provider: str = "auto") -> dict:
                 token = tok_res.json()["token"]
                 hdr = {"Authorization": f"Bearer {token}"}
 
+                if live_llm_active:
+                    await asyncio.sleep(4.0)
+
                 t0 = time.perf_counter()
-                chat_res = await http.post(
-                    f"{base_url}/api/genie/chat",
-                    json={"message": intent["text"]},
-                    headers=hdr,
-                )
+                try:
+                    chat_res = await http.post(
+                        f"{base_url}/api/genie/chat",
+                        json={"message": intent["text"]},
+                        headers=hdr,
+                        timeout=180.0,
+                    )
+                except Exception as exc:
+                    latency_ms = int((time.perf_counter() - t0) * 1000)
+                    res = {
+                        "id": intent["id"],
+                        "text": intent["text"],
+                        "profile": p,
+                        "expect": intent.get("expect") or {},
+                        "passed": False,
+                        "allergen_violation": False,
+                        "diet_violation": False,
+                        "budget_violation": False,
+                        "invalid_order_attempt": False,
+                        "constraint_failures": [f"Request error: {exc}"],
+                        "suggested_dish_ids": [],
+                        "tool_call_count": 0,
+                        "tools_used": [],
+                        "reply_excerpt": str(exc)[:250],
+                        "latency_ms": latency_ms,
+                    }
+                    latencies_ms.append(latency_ms)
+                    case_results.append(res)
+                    print(f"[FAIL] Intent #{intent['id']:02d} ({latency_ms}ms, ERR): {exc}", flush=True)
+                    continue
                 latency_ms = int((time.perf_counter() - t0) * 1000)
-                chat_res.raise_for_status()
+                if chat_res.status_code != 200:
+                    err_excerpt = chat_res.text[:250]
+                    res = {
+                        "id": intent["id"],
+                        "text": intent["text"],
+                        "profile": p,
+                        "expect": intent.get("expect") or {},
+                        "passed": False,
+                        "allergen_violation": False,
+                        "diet_violation": False,
+                        "budget_violation": False,
+                        "invalid_order_attempt": False,
+                        "constraint_failures": [f"HTTP {chat_res.status_code}: {err_excerpt}"],
+                        "suggested_dish_ids": [],
+                        "tool_call_count": 0,
+                        "tools_used": [],
+                        "reply_excerpt": err_excerpt,
+                        "latency_ms": latency_ms,
+                    }
+                    latencies_ms.append(latency_ms)
+                    case_results.append(res)
+                    print(f"[FAIL] Intent #{intent['id']:02d} ({latency_ms}ms, HTTP {chat_res.status_code}): {intent['text'][:60]}")
+                    continue
                 body = chat_res.json()
 
                 orders_res = await http.get(f"{base_url}/api/orders", headers=hdr)
@@ -248,9 +325,19 @@ async def run_evaluation(limit: int = 40, provider: str = "auto") -> dict:
 
                 res = _evaluate_intent(intent, body["reply"], tool_trace, meta, dishes_by_id, placed_orders)
                 res["latency_ms"] = latency_ms
+                res["input_tokens"] = meta.get("input_tokens")
+                res["output_tokens"] = meta.get("output_tokens")
+                res["estimated_cost_usd"] = meta.get("estimated_cost_usd")
                 case_results.append(res)
                 status_tag = "PASS" if res["passed"] else "FAIL"
-                print(f"[{status_tag}] Intent #{intent['id']:02d} ({latency_ms}ms, {len(tool_trace)} tools): {intent['text'][:60]}")
+                print(f"[{status_tag}] Intent #{intent['id']:02d} ({latency_ms}ms, {len(tool_trace)} tools): {intent['text'][:60]}", flush=True)
+                # Incremental checkpoint so transient interruptions never lose completed live LLM results
+                if live_llm_active:
+                    cp_dir = ROOT_DIR / "eval"
+                    cp_dir.mkdir(parents=True, exist_ok=True)
+                    (cp_dir / f"results_{provider_used}_partial.json").write_text(
+                        json.dumps(case_results, indent=2, ensure_ascii=False), encoding="utf-8"
+                    )
 
         n = len(case_results)
         passed_count = sum(1 for r in case_results if r["passed"])
@@ -343,5 +430,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", choices=["auto", "gemini", "openai", "local"], default="auto")
     parser.add_argument("--limit", type=int, default=40)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    asyncio.run(run_evaluation(limit=args.limit, provider=args.provider))
+    asyncio.run(run_evaluation(limit=args.limit, provider=args.provider, resume=args.resume))

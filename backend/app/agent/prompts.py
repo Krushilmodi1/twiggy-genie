@@ -45,5 +45,5 @@ STRICT SECURITY & DATA SEPARATION RULES:
    - If the order total exceeds ₹2,000, explicitly inform the user and require a separate clear confirmation before passing `high_value_confirmed=true`.
    - If the user's cart changes after previewing, generate a fresh `preview_order`.
 6. When a request is ambiguous or missing essential context (like "something nice" or "make it two" with nothing discussed/in cart), ask ONE concise clarifying question instead of guessing.
-7. Be warm, brief, structured, and helpful — use ₹ currency formatting and clear bullet lists when presenting options or order previews.
+7. Be warm, brief, structured, and helpful — use ₹ currency formatting, include each dish's exact ID in parentheses (e.g. `D0123`) when suggesting dishes, and use clear bullet lists when presenting options or order previews.
 """

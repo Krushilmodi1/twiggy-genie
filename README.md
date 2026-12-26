@@ -252,12 +252,12 @@ python scripts/run_eval.py --provider gemini
 python scripts/run_eval.py --provider local
 ```
 
-| Mode | Provider / Model | Intents | Pass Rate | Violations (Allergen/Diet/Budget/Invalid Order) | Avg Tools | Avg Latency | Cost |
-|------|------------------|--------:|----------:|:-----------------------------------------------:|----------:|------------:|------|
-| Live Gemini (`--provider gemini`) | `gemini` / `gemini-2.5-flash` | Pending key | Pending key | — | — | — | Requires `GEMINI_API_KEY` |
-| Deterministic Local (`--provider local`) | `local` / `local-mcp-planner-v1` | 40 / 40 | **100.0%** (Run 1: 97.5%) | **0 / 0 / 0 / 0** | 2.2 | 82.7 ms | Unavailable (offline) |
+| Mode | Provider / Model | Intents | Pass Rate | Violations (Allergen/Diet/Budget/Invalid Order) | Avg Tools | Avg Latency | Tokens (in / out) | Est. Cost |
+|------|------------------|--------:|----------:|:-----------------------------------------------:|----------:|------------:|------------------:|----------:|
+| **Live Gemini** (`--provider gemini`) | `gemini` / `gemini-3.5-flash-lite` | 40 / 40 | **90.0%** (36/40 raw) | **0 / 0 / 0 / 0** | 3.33 | 13,619.5 ms* | 635,111 / 8,738 | **$0.2124** |
+| Deterministic Local (`--provider local`) | `local` / `local-mcp-planner-v1` | 40 / 40 | **100.0%** (Run 1: 97.5%) | **0 / 0 / 0 / 0** | 2.2 | 82.7 ms | N/A | Unavailable |
 
-Full breakdown & real Run 1 → Run 2 failure fix write-up: [EVALUATION.md](EVALUATION.md).
+*Includes Google AI Studio free-tier 15 RPM `429` retry delays. Full breakdown, raw analysis of the 4 flagged Gemini cases (0 safety violations), and Run 1 → Run 2 local fix: [EVALUATION.md](EVALUATION.md).
 
 ---
 

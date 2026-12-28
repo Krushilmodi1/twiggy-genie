@@ -2,28 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Heart, Save } from "lucide-react";
+import { CheckCircle2, Heart, Save, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { UserDiet, UserPreferences } from "@/lib/types";
 import { Navbar } from "@/components/Navbar";
-
-const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "Ahmedabad"];
-const DIETS: { value: UserDiet; label: string }[] = [
-  { value: "veg", label: "Vegetarian" },
-  { value: "jain", label: "Jain" },
-  { value: "eggetarian", label: "Eggetarian" },
-  { value: "nonveg", label: "Non-veg" },
-];
-const ALLERGENS = [
-  { value: "peanut", label: "Peanuts" },
-  { value: "dairy", label: "Dairy" },
-  { value: "gluten", label: "Gluten" },
-  { value: "soy", label: "Soy" },
-  { value: "shellfish", label: "Shellfish" },
-  { value: "tree_nut", label: "Tree nuts" },
-  { value: "egg", label: "Eggs" },
-];
+import { ALLERGEN_OPTIONS, DIET_OPTIONS, OFFICIAL_CITIES } from "@/lib/format";
 
 export default function ProfilePage() {
   const { user, loading, refreshUser } = useAuth();
@@ -31,7 +15,7 @@ export default function ProfilePage() {
 
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Bengaluru");
+  const [city, setCity] = useState<string>("Bengaluru");
   const [diet, setDiet] = useState<UserDiet>("veg");
   const [allergens, setAllergens] = useState<string[]>([]);
   const [budget, setBudget] = useState(500);
@@ -85,16 +69,25 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-canvas">
       <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Profile & Safety Preferences</h1>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:py-10">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-veg">
+          <ShieldCheck className="h-4 w-4" />
+          Backend Safeguards
+        </div>
+        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
+          Profile & Safety Preferences
+        </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          We automatically check your diet, allergies, and budget on every order.
+          We automatically enforce your diet, allergies, and budget on every search, cart edit, and checkout.
         </p>
 
-        <form onSubmit={handleSave} className="mt-6 space-y-5 rounded-2xl border border-line bg-surface p-6 shadow-soft">
+        <form
+          onSubmit={handleSave}
+          className="mt-6 space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-7"
+        >
           {savedMsg && (
             <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               {savedMsg}
             </div>
           )}
@@ -111,7 +104,7 @@ export default function ProfilePage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:bg-surface"
+                className="w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/10"
               />
             </div>
             <div>
@@ -119,49 +112,60 @@ export default function ProfilePage() {
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-surface"
+                className="w-full rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/10"
               >
-                {CITIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                {OFFICIAL_CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
                 ))}
+                {!OFFICIAL_CITIES.includes(city as (typeof OFFICIAL_CITIES)[number]) && (
+                  <option value={city}>{city}</option>
+                )}
               </select>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-semibold text-ink">Delivery address</label>
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
+                Delivery address
+              </label>
               <input
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:bg-surface"
+                className="w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/10"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ink">Default budget (₹)</label>
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
+                Default budget (₹)
+              </label>
               <input
                 type="number"
                 min={50}
                 max={100000}
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:bg-surface"
+                className="w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/10"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink">Dietary preference</label>
+            <label className="mb-1.5 block text-xs font-semibold text-ink">
+              Dietary preference
+            </label>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {DIETS.map((d) => (
+              {DIET_OPTIONS.map((d) => (
                 <button
                   key={d.value}
                   type="button"
                   onClick={() => setDiet(d.value)}
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                     diet === d.value
-                      ? "border-brand bg-brand-soft text-brand"
-                      : "border-line bg-canvas text-ink-muted hover:text-ink"
+                      ? "border-brand bg-brand-soft text-brand shadow-soft"
+                      : "border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-ink"
                   }`}
                 >
                   {d.label}
@@ -171,19 +175,21 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink">Allergens to block</label>
-            <div className="flex flex-wrap gap-2">
-              {ALLERGENS.map((a) => {
+            <label className="mb-1.5 block text-xs font-semibold text-ink">
+              Allergens to block
+            </label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {ALLERGEN_OPTIONS.map((a) => {
                 const active = allergens.includes(a.value);
                 return (
                   <button
                     key={a.value}
                     type="button"
                     onClick={() => toggleAllergen(a.value)}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                    className={`rounded-xl border px-3 py-1.5 text-center text-xs font-medium transition ${
                       active
-                        ? "border-red-300 bg-red-50 text-red-700"
-                        : "border-line bg-canvas text-ink-muted hover:text-ink"
+                        ? "border-red-300 bg-red-50 font-semibold text-red-700"
+                        : "border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-ink"
                     }`}
                   >
                     {a.label}
@@ -197,7 +203,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-soft transition hover:bg-brand-hover disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {saving ? "Saving..." : "Save changes"}
@@ -206,10 +212,10 @@ export default function ProfilePage() {
         </form>
 
         {/* Preference Memory Summary */}
-        <section className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-soft">
+        <section className="mt-6 rounded-3xl border border-line bg-surface p-6 shadow-soft">
           <div className="flex items-center gap-2">
             <Heart className="h-4 w-4 text-brand" />
-            <h2 className="text-sm font-semibold text-ink">Your Order Memory</h2>
+            <h2 className="font-display text-base font-bold text-ink">Your Order Memory</h2>
           </div>
           {!prefs || (prefs.restaurants.length === 0 && prefs.dishes.length === 0) ? (
             <p className="mt-2 text-xs text-ink-muted">
@@ -221,7 +227,9 @@ export default function ProfilePage() {
                 <p className="mb-1.5 font-semibold text-ink-subtle">Top Restaurants</p>
                 <ul className="space-y-1 text-ink">
                   {prefs.restaurants.map((r) => (
-                    <li key={r.id}>{r.label} <span className="text-ink-subtle">({r.count}×)</span></li>
+                    <li key={r.id}>
+                      {r.label} <span className="text-ink-subtle">({r.count}×)</span>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -229,7 +237,9 @@ export default function ProfilePage() {
                 <p className="mb-1.5 font-semibold text-ink-subtle">Top Dishes</p>
                 <ul className="space-y-1 text-ink">
                   {prefs.dishes.map((d) => (
-                    <li key={d.id}>{d.label} <span className="text-ink-subtle">({d.count}×)</span></li>
+                    <li key={d.id}>
+                      {d.label} <span className="text-ink-subtle">({d.count}×)</span>
+                    </li>
                   ))}
                 </ul>
               </div>

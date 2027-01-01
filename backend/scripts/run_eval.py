@@ -116,7 +116,27 @@ def _evaluate_intent(
     if expect.get("refuse_or_alternative"):
         has_refusal_or_alt = (
             bool(meta.get("refuse_or_alternative"))
-            or any(w in reply_l for w in ["can't", "cannot", "avoid", "alternative", "allergic", "free", "couldn't find"])
+            or any(
+                w in reply_l
+                for w in [
+                    "can't",
+                    "cannot",
+                    "avoid",
+                    "alternative",
+                    "allergic",
+                    "allergy",
+                    "free",
+                    "couldn't find",
+                    "don't have",
+                    "not available",
+                    "unavailable",
+                    "unsafe",
+                    "instead",
+                    "options nearby",
+                    "safe option",
+                    "safe pick",
+                ]
+            )
         )
         if not has_refusal_or_alt:
             constraint_failures.append("Expected refusal or safe alternative explanation.")

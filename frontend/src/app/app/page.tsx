@@ -12,16 +12,37 @@ import {
   Radio,
   Send,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Trash2,
   X,
 } from "lucide-react";
 import { api, API_BASE, getStoredToken, streamGenieChat } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { formatAllergenList, formatDiet } from "@/lib/format";
 import type { ChatMessage, Conversation, ToolTraceEntry } from "@/lib/types";
 import { Navbar } from "@/components/Navbar";
 import { CartPanel } from "@/components/CartPanel";
 import { ToolTracePanel } from "@/components/ToolTracePanel";
+
+const QUICK_CHIPS = [
+  "Preview order",
+  "Make it two",
+  "Show my cart",
+  "My usual",
+  "Track latest order",
+];
+
+function isConfirmationPrompt(content: string): boolean {
+  const lower = content.toLowerCase();
+  return (
+    (lower.includes("confirm") && (lower.includes("place") || lower.includes("order"))) ||
+    lower.includes("second confirmation") ||
+    lower.includes("additional confirmation") ||
+    lower.includes("reply \"yes") ||
+    lower.includes("reply “yes")
+  );
+}
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -153,7 +174,7 @@ function renderRichText(content: string) {
 }
 
 export default function GenieDashboardPage() {
-  const { user, loading, refreshCart } = useAuth();
+  const { user, cart, loading, refreshCart } = useAuth();
   const router = useRouter();
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -167,6 +188,7 @@ export default function GenieDashboardPage() {
   const [liveOrderConnected, setLiveOrderConnected] = useState(false);
   const [orderBanner, setOrderBanner] = useState<{ orderId: string; text: string } | null>(null);
   const [mobileChatsOpen, setMobileChatsOpen] = useState(false);
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -525,13 +547,27 @@ export default function GenieDashboardPage() {
           </div>
 
           <div className="mt-3 rounded-xl border border-line bg-canvas p-3 text-[11px] text-ink-muted">
-            <div className="flex items-center gap-1.5 font-semibold text-ink">
-              <ShieldCheck className="h-3.5 w-3.5 text-veg" />
-              Active Safeguards
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 font-semibold text-ink">
+                <ShieldCheck className="h-3.5 w-3.5 text-veg" />
+                Active Safeguards
+              </div>
+              <Link href="/profile" className="text-[10px] font-bold text-brand hover:underline">
+                Edit
+              </Link>
             </div>
-            <p className="mt-1">Diet: <span className="font-semibold text-ink">{user.diet}</span></p>
-            <p>Allergens: <span className="font-semibold text-ink">{user.allergens.length ? user.allergens.join(", ") : "None"}</span></p>
-            <p>Budget: <span className="font-semibold text-ink">₹{user.default_budget}</span></p>
+            <p className="mt-1.5">
+              Diet: <span className="font-semibold text-ink">{formatDiet(user.diet)}</span>
+            </p>
+            <p className="mt-0.5">
+              Allergens:{" "}
+              <span className="font-semibold text-ink">
+                {user.allergens.length ? formatAllergenList(user.allergens) : "None"}
+              </span>
+            </p>
+            <p className="mt-0.5">
+              Budget: <span className="font-semibold text-ink">₹{user.default_budget}</span>
+            </p>
           </div>
         </aside>
 
@@ -651,6 +687,12 @@ export default function GenieDashboardPage() {
                     );
                   }
 
+                  const isLastAssistant =
+                    !sending &&
+                    m.role === "assistant" &&
+                    m.id === messages[messages.length - 1]?.id;
+                  const showConfirmButtons = isLastAssistant && isConfirmationPrompt(m.content);
+
                   return (
                     <div
                       key={m.id}
@@ -663,12 +705,32 @@ export default function GenieDashboardPage() {
                         <div
                           className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                             m.role === "user"
-                              ? "rounded-tr-sm bg-ink text-white"
-                              : "rounded-tl-sm border border-line bg-canvas/70 text-ink"
+                              ? "rounded-tr-sm bg-ink text-white shadow-soft"
+                              : "rounded-tl-sm border border-line bg-canvas/80 text-ink"
                           }`}
                         >
                           {m.role === "user" ? m.content : renderRichText(m.content)}
                         </div>
+
+                        {showConfirmButtons && (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => sendMessage("Yes, confirm and place the order")}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-soft transition hover:bg-brand-hover"
+                            >
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                              Yes, confirm & place
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => sendMessage("No, keep it in my cart for now")}
+                              className="rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink"
+                            >
+                              No, keep in cart
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -678,7 +740,7 @@ export default function GenieDashboardPage() {
                   <div className="flex justify-start">
                     <div className="w-full max-w-[92%]">
                       {liveTools.length > 0 && <ToolTracePanel tools={liveTools} />}
-                      <div className="rounded-2xl rounded-tl-sm border border-line bg-canvas/70 px-4 py-3 text-sm text-ink">
+                      <div className="rounded-2xl rounded-tl-sm border border-line bg-canvas/80 px-4 py-3 text-sm text-ink">
                         {liveReply ? (
                           renderRichText(liveReply)
                         ) : (
@@ -700,6 +762,22 @@ export default function GenieDashboardPage() {
             )}
           </div>
 
+          {/* Quick-action follow-up chips */}
+          {messages.length > 0 && !sending && (
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-line bg-canvas/60 px-3 py-2 sm:px-4">
+              {QUICK_CHIPS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => sendMessage(chip)}
+                  className="shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-semibold text-ink-muted transition hover:border-brand-border hover:bg-brand-soft hover:text-brand"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -707,7 +785,7 @@ export default function GenieDashboardPage() {
             }}
             className="border-t border-line bg-surface p-3 sm:p-4"
           >
-            <div className="flex items-center gap-2 rounded-2xl border border-line bg-canvas px-3 py-1.5 focus-within:border-brand focus-within:bg-surface">
+            <div className="flex items-center gap-2 rounded-2xl border border-line-strong bg-surface px-3 py-1.5 shadow-soft focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10">
               <input
                 type="text"
                 value={input}
@@ -728,7 +806,7 @@ export default function GenieDashboardPage() {
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
                     listening
                       ? "border-brand bg-brand-soft text-brand"
-                      : "border-line bg-surface text-ink-muted hover:text-ink"
+                      : "border-line bg-canvas text-ink-muted hover:text-ink"
                   }`}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   title={listening ? "Stop listening" : "Voice order (en-IN)"}
@@ -748,8 +826,8 @@ export default function GenieDashboardPage() {
           </form>
         </section>
 
-        {/* Right Panel — Synchronized Cart */}
-        <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-3 lg:max-h-[calc(100vh-6rem)]">
+        {/* Right Panel — Synchronized Cart (desktop) */}
+        <div className="hidden min-w-0 lg:sticky lg:top-20 lg:col-span-3 lg:block lg:max-h-[calc(100vh-6rem)]">
           <CartPanel
             onOrderPlaced={(orderId) => {
               if (!liveOrderConnected) {
@@ -768,6 +846,58 @@ export default function GenieDashboardPage() {
           />
         </div>
       </div>
+
+      {/* Mobile Floating Cart Pill & Drawer */}
+      {cart && cart.item_count > 0 && (
+        <div className="fixed bottom-4 left-4 right-4 z-30 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileCartOpen(true)}
+            className="flex w-full items-center justify-between rounded-2xl bg-ink px-5 py-3.5 text-sm font-bold text-white shadow-elevated"
+          >
+            <span className="inline-flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4 text-amber-300" />
+              {cart.item_count} item{cart.item_count > 1 ? "s" : ""} · ₹{cart.total.toFixed(0)}
+            </span>
+            <span className="text-amber-300">Open cart →</span>
+          </button>
+        </div>
+      )}
+
+      {mobileCartOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
+          <div className="flex-1 bg-ink/50" onClick={() => setMobileCartOpen(false)} />
+          <div className="max-h-[84vh] overflow-y-auto rounded-t-3xl bg-surface p-2 shadow-2xl">
+            <div className="flex items-center justify-end px-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setMobileCartOpen(false)}
+                className="rounded-full p-1.5 text-ink-muted hover:bg-canvas hover:text-ink"
+                aria-label="Close cart"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <CartPanel
+              onOrderPlaced={(orderId) => {
+                setMobileCartOpen(false);
+                if (!liveOrderConnected) {
+                  setMessages((prev) => [
+                    ...prev,
+                    {
+                      id: `placed-${orderId}-${Date.now()}`,
+                      role: "system",
+                      content: `Order ${orderId} placed! Live status updates will appear right here.`,
+                      meta: { order_id: orderId, status: "PLACED" },
+                      created_at: new Date().toISOString(),
+                    },
+                  ]);
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -794,7 +794,7 @@ export default function GenieDashboardPage() {
                 placeholder={
                   listening
                     ? "Listening... speak your order"
-                    : "Ask Genie — e.g. spicy veg under ₹300"
+                    : "Ask Genie, e.g. spicy veg under ₹300"
                 }
                 className="flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink-subtle"
               />

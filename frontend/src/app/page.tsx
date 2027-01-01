@@ -26,7 +26,7 @@ const HOW_IT_WORKS = [
   {
     step: "01",
     title: "Just ask naturally",
-    desc: "Type in English or Hinglish, or tap the mic — like “spicy veg under ₹300 in 30 minutes” or “order my usual.”",
+    desc: "Type in English or Hinglish, or tap the mic. Say \"spicy veg under ₹300 in 30 minutes\" or \"order my usual.\"",
     icon: MessageSquare,
   },
   {
@@ -60,13 +60,12 @@ export default function LandingPage() {
 
               <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[56px]">
                 Tell Genie what you’re craving.{" "}
-                <span className="text-brand">Safe by design.</span>
+                <span className="text-brand">We’ll handle the rest.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-[17px]">
-                Order in English or Hinglish across 120 kitchens and 3,000 dishes. Genie checks
-                your diet, allergies, and budget automatically — and never places an order without
-                your yes.
+                Order in English or Hinglish from 120 kitchens and 3,000 dishes. Genie checks
+                your diet, allergies, and budget automatically. Nothing gets placed until you say yes.
               </p>
 
               <HeroCta />
@@ -97,10 +96,10 @@ export default function LandingPage() {
                 <div className="absolute bottom-0 left-0 right-0 flex flex-wrap items-end justify-between gap-3 p-4 sm:p-5">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-                      Freshly curated across 8 cuisines
+                      Across 8 popular cuisines
                     </p>
                     <p className="font-display text-lg font-bold text-white sm:text-xl">
-                      Real menus, clear allergy info & effortless checkout
+                      Real menus, clear allergy info, fast checkout
                     </p>
                   </div>
                   <Link
@@ -148,7 +147,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-1.5 max-w-xl text-sm text-ink-muted">
               Browse open kitchens in {OFFICIAL_CITIES.slice(0, 5).join(", ")}, and{" "}
-              {OFFICIAL_CITIES[5]} — with instant dietary and allergy checks on every plate.
+              {OFFICIAL_CITIES[5]}. Every plate is checked against your diet and allergies.
             </p>
           </div>
           <Link
@@ -195,7 +194,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works — 3 Simple Steps */}
+      {/* How It Works */}
       <section id="how-it-works" className="border-y border-line bg-surface py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-2xl">
@@ -206,8 +205,7 @@ export default function LandingPage() {
               From craving to doorstep in three easy steps
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
-              Built for busy days, strict diets, and zero guesswork — whether you prefer chatting,
-              using your voice, or browsing menus yourself.
+              Made for busy weekdays and strict diets. Chat, speak, or browse menus yourself.
             </p>
           </div>
 
@@ -242,7 +240,7 @@ export default function LandingPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
         <div className="mb-8 max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
-            Built for peace of mind
+            Why people order with Genie
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Every meal double-checked for you
@@ -284,8 +282,8 @@ export default function LandingPage() {
               Live Kitchen Updates
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Watch your order move from kitchen acceptance to preparation and delivery right inside
-              chat — and cancel anytime before the kitchen starts cooking.
+              Watch your order move from kitchen acceptance to prep and delivery right inside chat.
+              Cancel anytime before cooking starts.
             </p>
           </div>
         </div>
@@ -304,7 +302,7 @@ export default function LandingPage() {
           <div className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" />
-              Ready in under 30 seconds
+              Takes 30 seconds to set up
             </div>
             <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hungry right now? Just tell Genie.

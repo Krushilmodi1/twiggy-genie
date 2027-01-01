@@ -194,7 +194,7 @@ function RestaurantsContent() {
           >
             <option value="rating">Top rated</option>
             <option value="eta">Fastest ETA</option>
-            <option value="price">Price: Low–High</option>
+            <option value="price">Price: Low to High</option>
           </select>
         </div>
 
@@ -285,7 +285,7 @@ function RestaurantsContent() {
                 <div className="relative h-44 w-full overflow-hidden bg-sand">
                   <img
                     src={getCuisineImage(r.cuisine)}
-                    alt={`${r.name} — ${r.cuisine}`}
+                    alt={`${r.name}, ${r.cuisine}`}
                     className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
                       r.is_open ? "" : "grayscale-[45%] brightness-90"
                     }`}

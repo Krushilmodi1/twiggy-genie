@@ -17,9 +17,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
-              Order delicious food safely in English or Hinglish across Bengaluru, Mumbai, Delhi,
-              Hyderabad, Chennai, and Pune — automatically matched to your diet, allergies, and
-              budget.
+              Order food in English or Hinglish across Bengaluru, Mumbai, Delhi, Hyderabad,
+              Chennai, and Pune. Every dish matches your diet, allergies, and budget.
             </p>
             <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-veg">
               <ShieldCheck className="h-4 w-4" />

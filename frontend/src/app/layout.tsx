@@ -25,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Twiggy Genie — Order Food Safely With AI",
+  title: "Twiggy Genie | Order Food Safely With AI",
   description:
-    "Order food naturally in English or Hinglish across 120 kitchens and 3,000 dishes in 6 Indian cities — automatically tailored to your diet, allergies, and budget.",
+    "Order food in English or Hinglish from 120 kitchens and 3,000 dishes across 6 Indian cities. Every dish is checked against your diet, allergies, and budget.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

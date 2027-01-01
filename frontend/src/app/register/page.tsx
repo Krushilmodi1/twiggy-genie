@@ -78,7 +78,7 @@ export default function RegisterPage() {
 
         <div className="relative z-10 space-y-5 text-white">
           <h2 className="font-display text-3xl font-extrabold leading-tight">
-            Set your dietary guardrails once. Every order respects them automatically.
+            Set your diet and allergies once. Every order respects them automatically.
           </h2>
           <div className="space-y-2.5 text-sm text-stone-200">
             <p className="flex items-center gap-2">

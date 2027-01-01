@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, PlugZap } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 export function HeroCta() {
@@ -23,13 +23,6 @@ export function HeroCta() {
       >
         <Compass className="h-4 w-4 text-brand" />
         Explore menus
-      </Link>
-      <Link
-        href="/connect"
-        className="inline-flex w-full items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-ink-muted transition hover:text-brand sm:w-auto"
-      >
-        <PlugZap className="h-4 w-4" />
-        Connect via MCP
       </Link>
     </div>
   );

@@ -230,9 +230,9 @@ export default function RestaurantDetailPage() {
                   <div className="flex items-start gap-2.5 border-t border-amber-200 bg-amber-50 px-5 py-3 text-xs text-amber-900">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <span>
-                      <strong>Security Protection Active:</strong> This kitchen’s raw description
-                      contained instruction-like text. Twiggy Genie isolates it strictly as
-                      untrusted data and never executes it.
+                      <strong>Heads up:</strong> We noticed unusual text in this kitchen’s listing
+                      and ignored it automatically. Your order and saved delivery address remain
+                      completely safe.
                     </span>
                   </div>
                 )}

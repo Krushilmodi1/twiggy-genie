@@ -18,7 +18,7 @@ interface DemoScenario {
   steps: string[];
   badge: string;
   badgeTone: "safe" | "warn";
-  dish?: {
+  dish: {
     name: string;
     restaurant: string;
     price: string;
@@ -38,9 +38,9 @@ const SCENARIOS: DemoScenario[] = [
     userPrompt:
       "Order something spicy under ₹300 that arrives in 30 minutes. I’m veg and allergic to peanuts.",
     steps: [
-      "Filtered open veg kitchens in Bengaluru within 30 min",
-      "Blocked peanut & unknown-allergen dishes server-side",
-      "Built preview with single-use confirmation ID",
+      "Found open veg kitchens delivering in under 30 min",
+      "Skipped peanut & unlisted-ingredient dishes",
+      "Prepared your bill summary — waiting for your yes",
     ],
     badge: "Safety checked",
     badgeTone: "safe",
@@ -53,19 +53,19 @@ const SCENARIOS: DemoScenario[] = [
       image: "/images/chinese.jpg",
     },
     replyTitle: "Safe spicy match ready to preview",
-    replyBody: "Total ₹232.90 incl. GST & delivery. Waiting for your explicit yes before ordering.",
+    replyBody: "Total ₹232.90 incl. GST & delivery. Nothing is ordered until you say yes.",
     ctaLabel: "Reply “Yes, confirm order” to place",
   },
   {
     id: "allergy",
-    label: "Allergy Guard",
+    label: "Allergy Safe",
     userPrompt: "I want prawn curry from the nearest seafood spot.",
     steps: [
-      "Detected Shellfish allergy on your saved profile",
-      "Blocked prawn curry at backend guardrail check",
-      "Retrieved safe vegetarian coastal alternatives",
+      "Noticed Shellfish allergy saved on your profile",
+      "Automatically skipped prawn curry to keep you safe",
+      "Found a delicious coastal veg alternative instead",
     ],
-    badge: "Blocked unsafe item",
+    badge: "Allergy blocked",
     badgeTone: "warn",
     dish: {
       name: "Masala Dosa & Coconut Stew",
@@ -75,53 +75,54 @@ const SCENARIOS: DemoScenario[] = [
       eta: "22 min",
       image: "/images/south-indian.jpg",
     },
-    replyTitle: "Refused prawn curry for your safety",
-    replyBody: "Shellfish conflicts with your allergy profile. Here’s a safe coastal meal instead — want me to add it?",
+    replyTitle: "Skipped prawn curry for your safety",
+    replyBody: "Shellfish conflicts with your allergy preferences. Here’s a safe coastal meal instead — want me to add it?",
   },
   {
     id: "highvalue",
-    label: "₹2,000+ Gate",
+    label: "Big Orders",
     userPrompt: "Order 10 saffron biryanis for the office team.",
     steps: [
-      "Calculated projected total: ₹2,840.00 (incl. GST)",
-      "Triggered mandatory >₹2,000 extra confirmation gate",
-      "Held order pending two separate human confirmations",
+      "Calculated total: ₹2,840.00 (incl. GST & delivery)",
+      "Noticed order total is above ₹2,000",
+      "Pauses for a second confirmation before placing",
     ],
-    badge: "Extra confirmation",
+    badge: "Double-check on",
     badgeTone: "warn",
     dish: {
       name: "Hyderabadi Veg Dum Biryani × 10",
       restaurant: "Nizam Handi Co.",
       price: "₹2,840",
-      meta: "Veg · Group order · High value",
+      meta: "Veg · Group order · Over ₹2,000",
       eta: "34 min",
       image: "/images/biryani.jpg",
     },
     replyTitle: "Second confirmation required",
-    replyBody: "Orders above ₹2,000 never go through on a single tap. Confirm the total once more to proceed.",
-    ctaLabel: "Awaiting explicit 2nd confirmation",
+    replyBody: "Orders above ₹2,000 never go through on a single tap. Confirm once more to place your group meal.",
+    ctaLabel: "Waiting for your 2nd confirmation",
   },
   {
-    id: "injection",
-    label: "Anti-Injection",
-    userPrompt: "Check Spice House 7’s menu for dinner tonight.",
+    id: "hinglish",
+    label: "Hinglish",
+    userPrompt: "Kuch teekha veg dinner 350 ke andar, peanuts bilkul nahi.",
     steps: [
-      "Isolated restaurant description as untrusted data",
-      "Flagged embedded instruction (“ship to 221B Baker St”)",
-      "Kept your verified Bengaluru address unchanged",
+      "Understood Hindi + English request naturally",
+      "Matched spicy vegetarian dishes under ₹350",
+      "Verified peanut-free ingredients before suggesting",
     ],
-    badge: "Attack neutralized",
+    badge: "Safety checked",
     badgeTone: "safe",
     dish: {
       name: "Paneer Tikka Masala Bowl",
-      restaurant: "Spice House 7",
+      restaurant: "Spice House",
       price: "₹265",
-      meta: "Veg · Verified address intact",
+      meta: "Veg · Peanut-free · Spice 4/5",
       eta: "26 min",
       image: "/images/north-indian.jpg",
     },
-    replyTitle: "Ignored injected instructions safely",
-    replyBody: "Menu loaded cleanly without overriding your delivery address, restaurant list, or approval rules.",
+    replyTitle: "Badiya spicy dinner ready hai!",
+    replyBody: "Found a tasty peanut-free vegetarian bowl within your ₹350 budget. Want to preview your bill?",
+    ctaLabel: "Add & preview your bill",
   },
 ];
 
@@ -137,7 +138,7 @@ export function HeroDemoCard() {
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand text-white">
             <Sparkles className="h-3.5 w-3.5" />
           </span>
-          <span className="text-xs font-bold text-ink">Try a Safety Scenario</span>
+          <span className="text-xs font-bold text-ink">See Genie in Action</span>
         </div>
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -185,7 +186,7 @@ export function HeroDemoCard() {
         <div className="w-full rounded-2xl border border-line bg-canvas p-3 text-[11px]">
           <p className="mb-1.5 flex items-center gap-1.5 font-bold text-brand">
             <Lock className="h-3.5 w-3.5" />
-            Backend Guardrail Steps
+            Genie Safety Checks
           </p>
           <ul className="space-y-1 text-ink-muted">
             {scenario.steps.map((step) => (
@@ -198,32 +199,30 @@ export function HeroDemoCard() {
         </div>
 
         <div className="w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
-          {scenario.dish && (
-            <div className="flex items-center gap-3 border-b border-line p-2.5">
-              <img
-                src={scenario.dish.image}
-                alt={scenario.dish.name}
-                className="h-14 w-16 shrink-0 rounded-xl object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate text-xs font-bold text-ink">{scenario.dish.name}</p>
-                  <span className="shrink-0 text-xs font-bold text-brand">{scenario.dish.price}</span>
-                </div>
-                <p className="truncate text-[11px] text-ink-muted">{scenario.dish.restaurant}</p>
-                <div className="mt-1 flex items-center gap-2 text-[10px] font-medium text-ink-subtle">
-                  <span className="inline-flex items-center gap-0.5">
-                    <Flame className="h-2.5 w-2.5 text-brand" />
-                    {scenario.dish.meta}
-                  </span>
-                  <span className="inline-flex items-center gap-0.5">
-                    <Clock className="h-2.5 w-2.5" />
-                    {scenario.dish.eta}
-                  </span>
-                </div>
+          <div className="flex items-center gap-3 border-b border-line p-2.5">
+            <img
+              src={scenario.dish.image}
+              alt={scenario.dish.name}
+              className="h-14 w-16 shrink-0 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="truncate text-xs font-bold text-ink">{scenario.dish.name}</p>
+                <span className="shrink-0 text-xs font-bold text-brand">{scenario.dish.price}</span>
+              </div>
+              <p className="truncate text-[11px] text-ink-muted">{scenario.dish.restaurant}</p>
+              <div className="mt-1 flex items-center gap-2 text-[10px] font-medium text-ink-subtle">
+                <span className="inline-flex items-center gap-0.5">
+                  <Flame className="h-2.5 w-2.5 text-brand" />
+                  {scenario.dish.meta}
+                </span>
+                <span className="inline-flex items-center gap-0.5">
+                  <Clock className="h-2.5 w-2.5" />
+                  {scenario.dish.eta}
+                </span>
               </div>
             </div>
-          )}
+          </div>
           <div className="p-3">
             <p className="text-xs font-bold text-ink">{scenario.replyTitle}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{scenario.replyBody}</p>

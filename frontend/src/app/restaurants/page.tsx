@@ -51,7 +51,7 @@ function RestaurantsContent() {
     } catch (err) {
       setRestaurants([]);
       setLoadError(
-        err instanceof Error ? err.message : "Could not connect to the kitchens API."
+        err instanceof Error ? err.message : "Could not load kitchens right now. Please try again."
       );
     } finally {
       setLoading(false);
@@ -304,11 +304,11 @@ function RestaurantsContent() {
                     </span>
                     {r.untrusted_data_flagged && (
                       <span
-                        title="Untrusted description flagged & isolated from agent instructions"
+                        title="We filtered out unusual text in this listing to keep your order safe"
                         className="inline-flex items-center gap-1 rounded-full bg-amber-100/95 px-2 py-0.5 text-[10px] font-bold text-amber-900 shadow-soft"
                       >
                         <ShieldAlert className="h-3 w-3" />
-                        Protected
+                        Verified
                       </span>
                     )}
                   </div>

@@ -10,7 +10,6 @@ import {
   Menu,
   MessageSquare,
   Package,
-  PlugZap,
   User,
   X,
 } from "lucide-react";
@@ -32,7 +31,6 @@ export function Navbar() {
     { href: "/app", label: "Genie", icon: MessageSquare },
     { href: "/restaurants", label: "Explore", icon: Compass },
     { href: "/orders", label: "Orders", icon: Package },
-    { href: "/connect", label: "Connect AI", icon: PlugZap },
     { href: "/profile", label: "Profile", icon: User },
   ];
 
@@ -51,7 +49,7 @@ export function Navbar() {
               Twiggy <span className="text-brand">Genie</span>
             </span>
             <span className="hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle sm:block">
-              Safe AI Ordering
+              Smart Food Ordering
             </span>
           </div>
         </Link>
@@ -115,15 +113,10 @@ export function Navbar() {
                 Explore Menus
               </Link>
               <Link
-                href="/connect"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  pathname.startsWith("/connect")
-                    ? "bg-brand-soft text-brand"
-                    : "text-ink-muted hover:bg-canvas hover:text-ink"
-                }`}
+                href="/#how-it-works"
+                className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition hover:bg-canvas hover:text-ink"
               >
-                <PlugZap className="h-3.5 w-3.5" />
-                Connect AI
+                How It Works
               </Link>
             </nav>
             <Link
@@ -164,12 +157,12 @@ export function Navbar() {
               Explore Menus
             </Link>
             <Link
-              href="/connect"
+              href="/#how-it-works"
               onClick={() => setGuestMenuOpen(false)}
               className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
             >
-              <PlugZap className="h-4 w-4 text-brand" />
-              Connect AI (MCP)
+              <ChefHat className="h-4 w-4 text-brand" />
+              How It Works
             </Link>
             <Link
               href="/register"

@@ -17,13 +17,13 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
-              Safe AI-powered food ordering across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai,
-              and Pune. Order through Genie in your browser or connect your favorite AI assistant
-              over authenticated Remote MCP.
+              Order delicious food safely in English or Hinglish across Bengaluru, Mumbai, Delhi,
+              Hyderabad, Chennai, and Pune — automatically matched to your diet, allergies, and
+              budget.
             </p>
             <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-veg">
               <ShieldCheck className="h-4 w-4" />
-              Backend-verified diet, allergen, budget & confirmation guardrails
+              Every diet, allergy, and budget preference checked automatically
             </p>
           </div>
 
@@ -54,16 +54,16 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">Platform</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">Account</p>
             <ul className="mt-3 space-y-2.5 text-sm text-ink-muted">
               <li>
                 <Link href="/app" prefetch={false} className="transition hover:text-brand">
-                  Genie Chat
+                  Order with Genie
                 </Link>
               </li>
               <li>
-                <Link href="/connect" className="transition hover:text-brand">
-                  Connect AI (MCP)
+                <Link href="/#how-it-works" className="transition hover:text-brand">
+                  How It Works
                 </Link>
               </li>
               <li>
@@ -81,8 +81,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-line pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Twiggy Genie · Simulated food-ordering sandbox (no real payments).</p>
-          <p>6 Indian Cities · 120 Kitchens · 3,000 Dishes · 8 MCP Tools</p>
+          <p>© {new Date().getFullYear()} Twiggy Genie · Demo food-ordering experience (no real payments).</p>
+          <p>6 Indian Cities · 120 Kitchens · 3,000 Dishes</p>
         </div>
       </div>
     </footer>

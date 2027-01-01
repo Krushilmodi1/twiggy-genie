@@ -72,7 +72,7 @@ export default function ProfilePage() {
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:py-10">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-veg">
           <ShieldCheck className="h-4 w-4" />
-          Backend Safeguards
+          Your Safety Profile
         </div>
         <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
           Profile & Safety Preferences

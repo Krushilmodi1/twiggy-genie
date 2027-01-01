@@ -225,7 +225,7 @@ export function CartPanel({ onOrderPlaced }: { onOrderPlaced?: (orderId: string)
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60"
             >
               <ShieldCheck className="h-4 w-4" />
-              {busyId === "preview" ? "Validating..." : "Preview Order"}
+              {busyId === "preview" ? "Preparing summary..." : "Preview Order"}
             </button>
           ) : (
             <div className="space-y-2.5 rounded-xl border border-brand-border bg-brand-soft p-3">

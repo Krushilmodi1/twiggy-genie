@@ -142,13 +142,13 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Public Reviewer Demo Account helper */}
+          {/* Instant Demo Account helper */}
           <div className="mt-5 rounded-2xl border border-line bg-canvas p-3.5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1 text-xs font-bold text-ink">
                   <Sparkles className="h-3.5 w-3.5 text-brand" />
-                  Reviewer Demo Account
+                  Try Demo Account
                 </p>
                 <p className="mt-0.5 truncate text-[11px] text-ink-muted">
                   Bengaluru · Vegetarian · Peanut-free · ₹500
@@ -159,7 +159,7 @@ export default function LoginPage() {
                 onClick={fillDemoAccount}
                 className="shrink-0 rounded-lg border border-brand-border bg-brand-soft px-3 py-1.5 text-[11px] font-bold text-brand transition hover:bg-brand hover:text-white"
               >
-                Fill login
+                Use demo
               </button>
             </div>
           </div>

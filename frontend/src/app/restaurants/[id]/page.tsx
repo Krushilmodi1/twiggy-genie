@@ -177,7 +177,7 @@ export default function RestaurantDetailPage() {
                 <div className="relative h-48 w-full overflow-hidden sm:h-60">
                   <img
                     src={getCuisineImage(restaurant.cuisine)}
-                    alt={`${restaurant.name} — ${restaurant.cuisine}`}
+                    alt={`${restaurant.name}, ${restaurant.cuisine}`}
                     className={`h-full w-full object-cover ${
                       restaurant.is_open ? "" : "grayscale-[40%] brightness-90"
                     }`}
